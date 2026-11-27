@@ -5,7 +5,13 @@ import { sendMagicLink, type MagicLinkState } from "./actions";
 
 const initialState: MagicLinkState = { status: "idle" };
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({
+  next,
+  callbackError,
+}: {
+  next: string;
+  callbackError?: string;
+}) {
   const [state, formAction, pending] = useActionState(
     sendMagicLink,
     initialState,
@@ -45,6 +51,14 @@ export function LoginForm({ next }: { next: string }) {
           }`}
         >
           {state.message}
+        </p>
+      )}
+
+      {!state.message && callbackError && (
+        <p className="text-center text-sm text-red-600">
+          No se pudo completar el ingreso: {callbackError}. Si abriste el
+          link en otro navegador o en una ventana privada distinta a la que
+          pediste el magic link, pedí uno nuevo y abrilo con el mismo.
         </p>
       )}
     </div>

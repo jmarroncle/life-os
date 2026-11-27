@@ -12,7 +12,17 @@ export async function GET(request: NextRequest) {
     if (!error) {
       return NextResponse.redirect(`${origin}${next}`);
     }
+    // No tragar el error en silencio: sin esto, cualquier falla acá (link
+    // ya usado, o abierto en un navegador/perfil distinto al que pidió el
+    // magic link — el code verifier vive en una cookie de ESE navegador)
+    // mandaba de vuelta a /login con la misma pinta de siempre, sin pista
+    // de qué pasó.
+    return NextResponse.redirect(
+      `${origin}/login?error=${encodeURIComponent(error.message)}`,
+    );
   }
 
-  return NextResponse.redirect(`${origin}/login`);
+  return NextResponse.redirect(
+    `${origin}/login?error=${encodeURIComponent("El link no traía un código válido.")}`,
+  );
 }
